@@ -1,0 +1,6 @@
+target/
+node_modules/
+venv/
+.venv/
+.m2-local/
+__pycache__/

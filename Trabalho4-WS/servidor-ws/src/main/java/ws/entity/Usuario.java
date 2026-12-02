@@ -1,4 +1,4 @@
-package ws;
+package ws.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -17,18 +17,18 @@ import com.fasterxml.jackson.annotation.JsonTypeInfo;
   @JsonSubTypes.Type(value = Professor.class, name = "PROFESSOR"),
   @JsonSubTypes.Type(value = Bibliotecario.class, name = "BIBLIOTECARIO")
 })
-abstract class Usuario {
+public abstract class Usuario {
   Integer idUsuario;
   String nome, login, senha, email;
 
   @JsonProperty("tipo")
-  abstract String getTipo();
+  public abstract String getTipo();
 
   @JsonIgnore
-  abstract int getLimiteEmprestimos();
+  public abstract int getLimiteEmprestimos();
 
   @JsonIgnore
-  abstract int getPrazoDias();
+  public abstract int getPrazoDias();
 
   public Integer getIdUsuario() {
     return idUsuario;

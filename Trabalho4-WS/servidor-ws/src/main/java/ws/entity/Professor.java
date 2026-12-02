@@ -1,11 +1,11 @@
-package ws;
+package ws.entity;
 
-class Professor extends Usuario {
+public class Professor extends Usuario {
   String departamento;
 
   public Professor() {}
 
-  Professor(Integer i, String n, String l, String s, String e, String d) {
+  public Professor(Integer i, String n, String l, String s, String e, String d) {
     idUsuario = i;
     nome = n;
     login = l;
@@ -14,15 +14,15 @@ class Professor extends Usuario {
     departamento = d;
   }
 
-  String getTipo() {
+  public String getTipo() {
     return "PROFESSOR";
   }
 
-  int getLimiteEmprestimos() {
+  public int getLimiteEmprestimos() {
     return 5;
   }
 
-  int getPrazoDias() {
+  public int getPrazoDias() {
     return 30;
   }
 

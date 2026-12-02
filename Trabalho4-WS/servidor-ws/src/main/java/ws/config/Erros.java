@@ -1,4 +1,4 @@
-package ws;
+package ws.config;
 
 import java.util.Map;
 import java.util.Objects;
@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
-class Erros {
+public class Erros {
   @ExceptionHandler(ResponseStatusException.class)
   ResponseEntity<Map<String, String>> erro(ResponseStatusException e) {
     return ResponseEntity.status(e.getStatusCode())

@@ -1,14 +1,16 @@
-package ws;
+package ws.controller;
 
-import static ws.Util.err;
+import static ws.config.Util.err;
 
-import java.util.Comparator;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+import ws.entity.*;
+import ws.service.Biblioteca;
+import ws.service.Grupo;
 
 @RestController
 class LivroService {
@@ -22,10 +24,7 @@ class LivroService {
 
   @GetMapping("/livros")
   Object listar() {
-    return b.livros.values().stream()
-        .sorted(Comparator.comparing(Livro::getIdLivro))
-        .map(l -> b.view(l, "/livros/" + l.getIdLivro()))
-        .toList();
+    return b.listarLivros().stream().map(l -> b.view(l, "/livros/" + l.getIdLivro())).toList();
   }
 
   @GetMapping("/livros/{id}")
@@ -41,7 +40,7 @@ class LivroService {
         || UsuarioService.blank(l.getTitulo())
         || l.getAutor() == null
         || UsuarioService.blank(l.getAutor().getNome()))
-      throw err(400, "TÃ­tulo e autor sÃ£o obrigatÃ³rios");
+      throw err(400, "Título e autor são obrigatórios");
     if (l.getExemplaresTotal() < 1) l.setExemplaresTotal(1);
     Livro n = b.salvar(l);
     g.enviar(

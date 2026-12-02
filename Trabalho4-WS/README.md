@@ -2,6 +2,16 @@
 
 Serviço Java 17/Spring Boot separado dos clientes Python e Node. Uso integral pelo terminal; não há interface web.
 
+## Organização do servidor
+
+O código Java fica em `servidor-ws/src/main/java/ws/`:
+
+- `controller/`: endpoints REST para usuários, livros, empréstimos e notificações.
+- `entity/`: entidades e enums do domínio.
+- `service/`: regras da biblioteca e entrega de notificações aos callbacks.
+- `config/`: filtro de `X-Request-Id`, tratamento de erros e utilitário de status HTTP.
+- `Api.java`: inicialização do Spring Boot e registro dos serviços.
+
 ## Rodar
 
 Servidor (máquina A): `cd servidor-ws; mvn spring-boot:run`. Escuta em `0.0.0.0:8080`; para href público, defina `PUBLIC_HOST=IP_A`.

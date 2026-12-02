@@ -1,12 +1,12 @@
-package ws;
+package ws.entity;
 
-class Autor {
+public class Autor {
   Integer idAutor;
   String nome, nacionalidade;
 
   public Autor() {}
 
-  Autor(String n, String x) {
+  public Autor(String n, String x) {
     nome = n;
     nacionalidade = x;
   }

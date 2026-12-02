@@ -1,6 +1,6 @@
-package ws;
+package ws.controller;
 
-import static ws.Util.err;
+import static ws.config.Util.err;
 
 import java.net.URI;
 import java.util.Map;
@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+import ws.entity.*;
+import ws.service.Biblioteca;
+import ws.service.Grupo;
 
 @RestController
 class NotificacaoService {
@@ -34,16 +37,15 @@ class NotificacaoService {
       if (!Set.of("http", "https").contains(uri.getScheme()) || uri.getHost() == null)
         throw new Exception();
     } catch (Exception e) {
-      throw err(400, "callbackUrl deve ser HTTP ou HTTPS vÃ¡lido");
+      throw err(400, "callbackUrl deve ser HTTP ou HTTPS válido");
     }
-    g.m.put(u.getLogin(), url);
-    return Map.of("membros", g.m.size());
+    return Map.of("membros", g.entrar(u.getLogin(), url));
   }
 
   @DeleteMapping("/grupo/membros/me")
   Object sair(@RequestHeader(value = "Authorization", required = false) String a) {
     Usuario u = b.user(a);
-    return Map.of("removido", g.m.remove(u.getLogin()) != null);
+    return Map.of("removido", g.sair(u.getLogin()));
   }
 
   @PostMapping("/grupo/notificacoes")
@@ -52,7 +54,7 @@ class NotificacaoService {
       @RequestBody Notificacao n) {
     b.admin(a);
     if (n == null || UsuarioService.blank(n.getMensagem()))
-      throw err(400, "A mensagem nÃ£o pode ser vazia");
+      throw err(400, "A mensagem não pode ser vazia");
     if (n.getTipo() == null) n.setTipo(TipoNotificacao.NOTIFICACAO);
     return ResponseEntity.accepted().body(Map.of("destinatarios", g.enviar(n)));
   }

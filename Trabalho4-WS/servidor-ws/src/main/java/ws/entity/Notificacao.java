@@ -1,13 +1,13 @@
-package ws;
+package ws.entity;
 
-class Notificacao {
+public class Notificacao {
   TipoNotificacao tipo;
   String mensagem;
   long timestamp;
 
   public Notificacao() {}
 
-  Notificacao(TipoNotificacao t, String m) {
+  public Notificacao(TipoNotificacao t, String m) {
     tipo = t;
     mensagem = m;
     timestamp = System.currentTimeMillis();

@@ -1,12 +1,14 @@
-package ws;
+package ws.controller;
 
-import static ws.Util.err;
+import static ws.config.Util.err;
 
 import java.util.Map;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import ws.entity.*;
+import ws.service.Biblioteca;
 
 @RestController
 class UsuarioService {
@@ -19,8 +21,8 @@ class UsuarioService {
   @PostMapping("/usuarios")
   ResponseEntity<?> cadastrar(@RequestBody Usuario u) {
     if (u == null || blank(u.getNome()) || blank(u.getLogin()) || blank(u.getSenha()))
-      throw err(400, "Nome, login e senha sÃ£o obrigatÃ³rios");
-    if (u instanceof Bibliotecario) throw err(403, "Cadastro de bibliotecÃ¡rio proibido");
+      throw err(400, "Nome, login e senha são obrigatórios");
+    if (u instanceof Bibliotecario) throw err(403, "Cadastro de bibliotecário proibido");
     try {
       return ResponseEntity.status(201).body(b.criar(u));
     } catch (IllegalStateException e) {

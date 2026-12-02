@@ -1,6 +1,6 @@
-package ws;
+package ws.entity;
 
-class Livro {
+public class Livro {
   Integer idLivro, anoPublicacao;
   String titulo, descricao;
   Autor autor;
@@ -8,7 +8,7 @@ class Livro {
 
   public Livro() {}
 
-  Livro(String t, String d, Integer a, Autor au, int x) {
+  public Livro(String t, String d, Integer a, Autor au, int x) {
     titulo = t;
     descricao = d;
     anoPublicacao = a;
@@ -17,13 +17,13 @@ class Livro {
     exemplaresDisponiveis = x;
   }
 
-  synchronized boolean emprestar() {
+  public synchronized boolean emprestar() {
     if (exemplaresDisponiveis <= 0) return false;
     exemplaresDisponiveis--;
     return true;
   }
 
-  synchronized void devolver() {
+  public synchronized void devolver() {
     if (exemplaresDisponiveis < exemplaresTotal) exemplaresDisponiveis++;
   }
 

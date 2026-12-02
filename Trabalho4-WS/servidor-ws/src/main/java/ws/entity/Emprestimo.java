@@ -1,6 +1,6 @@
-package ws;
+package ws.entity;
 
-class Emprestimo {
+public class Emprestimo {
   Integer idEmprestimo;
   Usuario usuario;
   Livro livro;
@@ -9,7 +9,7 @@ class Emprestimo {
 
   public Emprestimo() {}
 
-  Emprestimo(Integer i, Usuario u, Livro l) {
+  public Emprestimo(Integer i, Usuario u, Livro l) {
     idEmprestimo = i;
     usuario = u;
     livro = l;
@@ -19,7 +19,7 @@ class Emprestimo {
     status = StatusEmprestimo.ATIVO;
   }
 
-  void registrarDevolucao() {
+  public void registrarDevolucao() {
     dataDevolucao = java.time.LocalDate.now().toString();
     status = StatusEmprestimo.DEVOLVIDO;
   }

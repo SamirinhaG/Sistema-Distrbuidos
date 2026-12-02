@@ -1,4 +1,4 @@
-package ws;
+package ws.service;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.net.URI;
@@ -8,16 +8,26 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import ws.entity.Notificacao;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
-class Grupo {
-  final Map<String, String> m = new ConcurrentHashMap<>();
+public class Grupo {
+  private final Map<String, String> membros = new ConcurrentHashMap<>();
   final ExecutorService pool = Executors.newCachedThreadPool();
   final java.net.http.HttpClient client =
       java.net.http.HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(4)).build();
 
-  int enviar(Notificacao n) {
-    List<Map.Entry<String, String>> t = new ArrayList<>(m.entrySet());
+  public int entrar(String login, String callbackUrl) {
+    membros.put(login, callbackUrl);
+    return membros.size();
+  }
+
+  public boolean sair(String login) {
+    return membros.remove(login) != null;
+  }
+
+  public int enviar(Notificacao n) {
+    List<Map.Entry<String, String>> t = new ArrayList<>(membros.entrySet());
     for (var e : t)
       pool.submit(
           () -> {
@@ -31,9 +41,10 @@ class Grupo {
                       .build();
               var response =
                   client.send(request, java.net.http.HttpResponse.BodyHandlers.discarding());
-              if (response.statusCode() < 200 || response.statusCode() >= 300) m.remove(e.getKey());
+              if (response.statusCode() < 200 || response.statusCode() >= 300)
+                membros.remove(e.getKey());
             } catch (Exception ex) {
-              m.remove(e.getKey());
+              membros.remove(e.getKey());
             }
           });
     return t.size();

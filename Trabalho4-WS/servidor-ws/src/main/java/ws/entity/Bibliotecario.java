@@ -1,11 +1,11 @@
-package ws;
+package ws.entity;
 
-class Bibliotecario extends Usuario {
+public class Bibliotecario extends Usuario {
   String matriculaFuncional;
 
   public Bibliotecario() {}
 
-  Bibliotecario(Integer i, String n, String l, String s, String e, String m) {
+  public Bibliotecario(Integer i, String n, String l, String s, String e, String m) {
     idUsuario = i;
     nome = n;
     login = l;
@@ -14,15 +14,15 @@ class Bibliotecario extends Usuario {
     matriculaFuncional = m;
   }
 
-  String getTipo() {
+  public String getTipo() {
     return "BIBLIOTECARIO";
   }
 
-  int getLimiteEmprestimos() {
+  public int getLimiteEmprestimos() {
     return 0;
   }
 
-  int getPrazoDias() {
+  public int getPrazoDias() {
     return 0;
   }
 

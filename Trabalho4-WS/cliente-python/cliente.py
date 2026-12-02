@@ -10,10 +10,8 @@ import requests
 from flask import Flask, request
 from werkzeug.serving import make_server
 
-
 app = Flask(__name__)
 notificacao_recebida = threading.Event()
-
 
 @app.post("/callback")
 def receber_notificacao():
@@ -24,7 +22,6 @@ def receber_notificacao():
     print(f"\n>>> [{tipo}] {mensagem}\n> ", flush=True)
     notificacao_recebida.set()
     return "", 204
-
 
 class ClienteBiblioteca:
     def __init__(self, servidor):

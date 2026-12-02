@@ -1,6 +1,6 @@
-package ws;
+package ws.controller;
 
-import static ws.Util.err;
+import static ws.config.Util.err;
 
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+import ws.entity.*;
+import ws.service.Biblioteca;
+import ws.service.Grupo;
 
 @RestController
 class EmprestimoService {
@@ -27,16 +30,16 @@ class EmprestimoService {
     Usuario u = b.user(a);
     synchronized (b) {
       Livro l = b.livro(x.getOrDefault("idLivro", -1));
-      if (u.getLimiteEmprestimos() == 0) throw err(403, "Perfil nÃ£o realiza emprÃ©stimos");
+      if (u.getLimiteEmprestimos() == 0) throw err(403, "Perfil não realiza empréstimos");
       if (b.ativos(u) >= u.getLimiteEmprestimos())
-        throw err(409, "Limite de emprÃ©stimos ativos atingido");
-      if (!l.emprestar()) throw err(409, "Nenhum exemplar disponÃ­vel");
+        throw err(409, "Limite de empréstimos ativos atingido");
+      if (!l.emprestar()) throw err(409, "Nenhum exemplar disponível");
       Emprestimo e = b.novo(u, l);
       if (l.getExemplaresDisponiveis() == 0)
         g.enviar(
             new Notificacao(
                 TipoNotificacao.ALERTA,
-                "Ãšltimo exemplar de '" + l.getTitulo() + "' foi emprestado"));
+                "Último exemplar de '" + l.getTitulo() + "' foi emprestado"));
       return b.view(e, "/emprestimos/" + e.getIdEmprestimo());
     }
   }
@@ -48,9 +51,9 @@ class EmprestimoService {
     synchronized (b) {
       Emprestimo e = b.emp(id);
       if (!e.getUsuario().getIdUsuario().equals(u.getIdUsuario()))
-        throw err(403, "Este emprÃ©stimo pertence a outro usuÃ¡rio");
+        throw err(403, "Este empréstimo pertence a outro usuário");
       if (e.getStatus() == StatusEmprestimo.DEVOLVIDO)
-        throw err(409, "Este emprÃ©stimo jÃ¡ foi devolvido");
+        throw err(409, "Este empréstimo já foi devolvido");
       Livro l = e.getLivro();
       boolean zero = l.getExemplaresDisponiveis() == 0;
       l.devolver();
@@ -58,7 +61,7 @@ class EmprestimoService {
       if (zero)
         g.enviar(
             new Notificacao(
-                TipoNotificacao.ATUALIZACAO, "'" + l.getTitulo() + "' voltou a ficar disponÃ­vel"));
+                TipoNotificacao.ATUALIZACAO, "'" + l.getTitulo() + "' voltou a ficar disponível"));
       return b.view(e, "/emprestimos/" + id);
     }
   }
@@ -66,8 +69,7 @@ class EmprestimoService {
   @GetMapping("/emprestimos")
   Object meus(@RequestHeader(value = "Authorization", required = false) String a) {
     Usuario u = b.user(a);
-    return b.todos.stream()
-        .filter(e -> e.getUsuario().getIdUsuario().equals(u.getIdUsuario()))
+    return b.listarEmprestimos(u).stream()
         .map(e -> b.view(e, "/emprestimos/" + e.getIdEmprestimo()))
         .toList();
   }

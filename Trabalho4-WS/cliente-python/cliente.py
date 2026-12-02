@@ -286,16 +286,16 @@ def executar_menu(cliente, endereco, porta_callback):
                     f"Devolucao prevista: {resultado['dataPrevistaDevolucao']}"
                 )
             elif opcao == "3":
+                imprimir_emprestimos(
+                    cliente.do_operation("/emprestimos", "GET listarMeusEmprestimos")
+                )
+            elif opcao == "4":
                 id_emprestimo = input("Id do emprestimo: ")
                 cliente.do_operation(
                     f"/emprestimos/{id_emprestimo}/devolucao",
                     "POST devolverLivro",
                 )
                 print("Devolucao registrada.")
-            elif opcao == "4":
-                imprimir_emprestimos(
-                    cliente.do_operation("/emprestimos", "GET listarMeusEmprestimos")
-                )
             elif opcao == "5":
                 callback_url = f"http://{endereco}:{porta_callback}/callback"
                 resposta = cliente.do_operation(

@@ -17,12 +17,17 @@ app.use(express.json());
 
 let token = null;
 let tipoUsuario = null;
+let loginUsuario = null;
 let notificacaoRecebida = false;
 let portaCallback = portaInicial;
+const largura = 52;
 
 app.post('/callback', (req, res) => {
   notificacaoRecebida = true;
-  console.log(`\n>>> [${req.body.tipo}] ${req.body.mensagem}\n> `);
+  console.log(
+    `\n${'-'.repeat(largura)}\nNOTIFICACAO RECEBIDA | ${req.body.tipo}`
+      + `\n${req.body.mensagem}\n${'-'.repeat(largura)}\n> `,
+  );
   res.sendStatus(204);
 });
 
@@ -68,7 +73,7 @@ async function doOperation(referencia, methodId, argumentosMetodo) {
   }
 
   const resposta = await fetch(servidor + referencia, opcoes);
-  console.log(`[HTTP ${requestId}] ${methodId} -> ${resposta.status}`);
+  console.log(`  HTTP ${requestId.slice(0, 8)} | ${methodId} | ${resposta.status}`);
 
   const dados = await resposta.json().catch(() => null);
   if (!resposta.ok) {
@@ -85,7 +90,62 @@ async function autenticar(login, senha) {
   );
   token = sessao.token;
   tipoUsuario = sessao.usuario.tipo;
+  loginUsuario = sessao.usuario.login;
   return sessao;
+}
+
+function imprimirCabecalho() {
+  console.log(`\n${'='.repeat(largura)}`);
+  console.log('BIBLIOTECA REST - CLIENTE DE TERMINAL');
+  console.log('='.repeat(largura));
+  console.log(`API: ${servidor} | usuario: ${loginUsuario}`);
+  console.log('='.repeat(largura));
+}
+
+function imprimirMenu() {
+  console.log('\nOPCOES');
+  console.log('1. Listar livros');
+  console.log('2. Solicitar emprestimo');
+  console.log('3. Listar emprestimos');
+  console.log('4. Devolver livro');
+  console.log('5. Inscrever-se no grupo HTTP');
+  console.log('6. Cancelar inscricao HTTP');
+  if (tipoUsuario === 'BIBLIOTECARIO') {
+    console.log('7. Cadastrar livro');
+    console.log('8. Publicar notificacao');
+  }
+  console.log('0. Sair');
+}
+
+function imprimirLivros(livros) {
+  console.log(`\nLIVROS DISPONIVEIS\n${'-'.repeat(largura)}`);
+  if (livros.length === 0) {
+    console.log('Nenhum livro cadastrado.');
+    return;
+  }
+  for (const livro of livros) {
+    const autor = livro.autor?.nome || 'Autor desconhecido';
+    console.log(
+      `${String(livro.idLivro).padStart(3)}. ${livro.titulo}`
+        + `\n     Autor: ${autor} | Exemplares: `
+        + `${livro.exemplaresDisponiveis}/${livro.exemplaresTotal}`,
+    );
+  }
+}
+
+function imprimirEmprestimos(emprestimos) {
+  console.log(`\nMEUS EMPRESTIMOS\n${'-'.repeat(largura)}`);
+  if (emprestimos.length === 0) {
+    console.log('Voce nao possui emprestimos.');
+    return;
+  }
+  for (const item of emprestimos) {
+    console.log(
+      `${String(item.idEmprestimo).padStart(3)}. ${item.livro?.titulo || 'Livro'}`
+        + ` | ${item.status} | Devolucao prevista: `
+        + `${item.dataPrevistaDevolucao || '-'}`,
+    );
+  }
 }
 
 async function executarSmoke(portaCallback) {
@@ -101,6 +161,7 @@ async function executarSmoke(portaCallback) {
   };
   await doOperation('/usuarios', 'POST cadastrarUsuario', usuario);
   await autenticar(login, '123');
+  imprimirCabecalho();
 
   const livros = await doOperation('/livros', 'GET listarLivros');
   const emprestimo = await doOperation(
@@ -169,9 +230,14 @@ async function cadastrarUsuario(rl) {
 async function executarMenu() {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   let autenticado = false;
+  imprimirCabecalho();
 
   while (!autenticado) {
-    const opcao = await perguntar(rl, '\n1 Entrar  2 Cadastrar  0 Sair\n> ');
+    console.log('\nOPCOES');
+    console.log('1. Entrar');
+    console.log('2. Cadastrar-se');
+    console.log('0. Sair');
+    const opcao = (await perguntar(rl, 'Opcao: ')).trim();
     try {
       if (opcao === '0') {
         rl.close();
@@ -184,20 +250,17 @@ async function executarMenu() {
         const senha = await perguntar(rl, 'Senha: ');
         const sessao = await autenticar(login, senha);
         console.log(`Bem-vindo, ${sessao.usuario.nome} [${tipoUsuario}]`);
+        imprimirCabecalho();
         autenticado = true;
       }
     } catch (erro) {
-      console.log(`Erro: ${erro.message}`);
+      console.log(`\nERRO: ${erro.message}`);
     }
   }
 
   while (true) {
-    let menu = '\n1 Livros  2 Emprestar  3 Devolver  4 Meus emprestimos';
-    menu += '\n5 Entrar no grupo  6 Sair do grupo';
-    if (tipoUsuario === 'BIBLIOTECARIO') {
-      menu += '\n7 Cadastrar livro  8 Notificar grupo';
-    }
-    const opcao = await perguntar(rl, `${menu}\n0 Sair\n> `);
+    imprimirMenu();
+    const opcao = (await perguntar(rl, 'Opcao: ')).trim();
 
     try {
       if (opcao === '0') {
@@ -205,20 +268,29 @@ async function executarMenu() {
         return;
       }
       if (opcao === '1') {
-        console.log(await doOperation('/livros', 'GET listarLivros'));
+        imprimirLivros(await doOperation('/livros', 'GET listarLivros'));
       } else if (opcao === '2') {
         const idLivro = Number(await perguntar(rl, 'Id do livro: '));
-        console.log(await doOperation('/emprestimos', 'POST emprestarLivro', { idLivro }));
+        const emprestimo = await doOperation('/emprestimos', 'POST emprestarLivro', { idLivro });
+        console.log(
+          `\nEmprestimo #${emprestimo.idEmprestimo} registrado. `
+            + `Devolucao prevista: ${emprestimo.dataPrevistaDevolucao}`,
+        );
       } else if (opcao === '3') {
-        const id = await perguntar(rl, 'Id do emprestimo: ');
-        console.log(await doOperation(`/emprestimos/${id}/devolucao`, 'POST devolverLivro'));
+        imprimirEmprestimos(await doOperation('/emprestimos', 'GET listarMeusEmprestimos'));
       } else if (opcao === '4') {
-        console.log(await doOperation('/emprestimos', 'GET listarMeusEmprestimos'));
+        const id = await perguntar(rl, 'Id do emprestimo: ');
+        await doOperation(`/emprestimos/${id}/devolucao`, 'POST devolverLivro');
+        console.log('\nDevolucao registrada.');
       } else if (opcao === '5') {
         const callbackUrl = `http://${meuEndereco}:${portaCallback}/callback`;
-        console.log(await doOperation('/grupo/membros/me', 'PUT joinGroup', { callbackUrl }));
+        const resposta = await doOperation('/grupo/membros/me', 'PUT joinGroup', { callbackUrl });
+        console.log(`\nInscricao realizada. Membros no grupo: ${resposta.membros}.`);
       } else if (opcao === '6') {
-        console.log(await doOperation('/grupo/membros/me', 'DELETE leaveGroup'));
+        const resposta = await doOperation('/grupo/membros/me', 'DELETE leaveGroup');
+        console.log(
+          resposta.removido ? '\nInscricao cancelada.' : '\nVoce nao estava inscrito.',
+        );
       } else if (opcao === '7' && tipoUsuario === 'BIBLIOTECARIO') {
         await cadastrarLivro(rl);
       } else if (opcao === '8' && tipoUsuario === 'BIBLIOTECARIO') {
@@ -227,7 +299,7 @@ async function executarMenu() {
         console.log('Opcao invalida.');
       }
     } catch (erro) {
-      console.log(`Erro: ${erro.message}`);
+      console.log(`\nERRO: ${erro.message}`);
     }
   }
 }

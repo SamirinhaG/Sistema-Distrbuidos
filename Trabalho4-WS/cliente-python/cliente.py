@@ -12,6 +12,7 @@ from werkzeug.serving import make_server
 
 app = Flask(__name__)
 notificacao_recebida = threading.Event()
+LARGURA = 52
 
 @app.post("/callback")
 def receber_notificacao():
@@ -19,7 +20,7 @@ def receber_notificacao():
     tipo = notificacao.get("tipo", "NOTIFICACAO")
     mensagem = notificacao.get("mensagem", "")
 
-    print(f"\n>>> [{tipo}] {mensagem}\n> ", flush=True)
+    print(f"\n{'-' * LARGURA}\nNOTIFICACAO RECEBIDA | {tipo}\n{mensagem}\n{'-' * LARGURA}\n> ", flush=True)
     notificacao_recebida.set()
     return "", 204
 
@@ -29,6 +30,7 @@ class ClienteBiblioteca:
         self.http = requests.Session()
         self.token = None
         self.tipo_usuario = None
+        self.login = None
 
     def do_operation(self, referencia, metodo_id, argumentos=None):
         metodo = metodo_id.split()[0]
@@ -45,10 +47,7 @@ class ClienteBiblioteca:
             json=argumentos,
             timeout=8,
         )
-        print(
-            f"[HTTP {request_id}] {metodo_id} -> {resposta.status_code}",
-            flush=True,
-        )
+        print(f"  HTTP {request_id[:8]} | {metodo_id} | {resposta.status_code}", flush=True)
 
         if not resposta.ok:
             try:
@@ -69,6 +68,7 @@ class ClienteBiblioteca:
         )
         self.token = sessao["token"]
         self.tipo_usuario = sessao["usuario"]["tipo"]
+        self.login = sessao["usuario"]["login"]
         return sessao
 
     def executar_smoke(self, endereco, porta_callback):
@@ -84,6 +84,7 @@ class ClienteBiblioteca:
         }
         self.do_operation("/usuarios", "POST cadastrarUsuario", usuario)
         self.autenticar(login, "123")
+        imprimir_cabecalho(self)
 
         livros = self.do_operation("/livros", "GET listarLivros")
         emprestimo = self.do_operation(
@@ -151,12 +152,69 @@ def cadastrar_usuario(cliente):
         dados["curso"] = input("Curso: ")
 
     cliente.do_operation("/usuarios", "POST cadastrarUsuario", dados)
-    print("Cadastro concluido. Entre com seu login.")
+    print("\nCadastro realizado. Entre com seu login.")
+
+
+def imprimir_cabecalho(cliente):
+    print("\n" + "=" * LARGURA)
+    print("BIBLIOTECA REST - CLIENTE DE TERMINAL")
+    print("=" * LARGURA)
+    usuario = cliente.login or "nao autenticado"
+    print(f"API: {cliente.servidor} | usuario: {usuario}")
+    print("=" * LARGURA)
+
+
+def imprimir_livros(livros):
+    print("\nLIVROS DISPONIVEIS")
+    print("-" * LARGURA)
+    if not livros:
+        print("Nenhum livro cadastrado.")
+        return
+    for livro in livros:
+        autor = livro.get("autor", {}).get("nome", "Autor desconhecido")
+        print(
+            f"{livro['idLivro']:>3}. {livro['titulo']}\n"
+            f"     Autor: {autor} | Exemplares: "
+            f"{livro['exemplaresDisponiveis']}/{livro['exemplaresTotal']}"
+        )
+
+
+def imprimir_emprestimos(emprestimos):
+    print("\nMEUS EMPRESTIMOS")
+    print("-" * LARGURA)
+    if not emprestimos:
+        print("Voce nao possui emprestimos.")
+        return
+    for item in emprestimos:
+        livro = item.get("livro", {}).get("titulo", "Livro")
+        print(
+            f"{item['idEmprestimo']:>3}. {livro} | {item['status']} | "
+            f"Devolucao prevista: {item.get('dataPrevistaDevolucao', '-')}"
+        )
+
+
+def imprimir_menu(cliente):
+    print("\nOPCOES")
+    print("1. Listar livros")
+    print("2. Solicitar emprestimo")
+    print("3. Listar emprestimos")
+    print("4. Devolver livro")
+    print("5. Inscrever-se no grupo HTTP")
+    print("6. Cancelar inscricao HTTP")
+    if cliente.tipo_usuario == "BIBLIOTECARIO":
+        print("7. Cadastrar livro")
+        print("8. Publicar notificacao")
+    print("0. Sair")
 
 
 def menu_autenticacao(cliente):
+    imprimir_cabecalho(cliente)
     while True:
-        opcao = input("\n1 Entrar  2 Cadastrar  0 Sair\n> ")
+        print("\nOPCOES")
+        print("1. Entrar")
+        print("2. Cadastrar-se")
+        print("0. Sair")
+        opcao = input("Opcao: ").strip()
         try:
             if opcao == "0":
                 return False
@@ -169,11 +227,12 @@ def menu_autenticacao(cliente):
                     f"Bem-vindo, {sessao['usuario']['nome']} "
                     f"[{cliente.tipo_usuario}]"
                 )
+                imprimir_cabecalho(cliente)
                 return True
             if opcao == "2":
                 cadastrar_usuario(cliente)
         except Exception as erro:
-            print(f"Erro: {erro}")
+            print(f"\nERRO: {erro}")
 
 
 def cadastrar_livro(cliente):
@@ -209,27 +268,22 @@ def executar_menu(cliente, endereco, porta_callback):
         return
 
     while True:
-        opcoes = (
-            "\n1 Livros  2 Emprestar  3 Devolver  4 Meus emprestimos\n"
-            "5 Entrar no grupo  6 Sair do grupo"
-        )
-        if cliente.tipo_usuario == "BIBLIOTECARIO":
-            opcoes += "\n7 Cadastrar livro  8 Notificar grupo"
-        opcao = input(opcoes + "\n0 Sair\n> ")
+        imprimir_menu(cliente)
+        opcao = input("Opcao: ").strip()
 
         try:
             if opcao == "0":
                 return
             if opcao == "1":
-                print(cliente.do_operation("/livros", "GET listarLivros"))
+                imprimir_livros(cliente.do_operation("/livros", "GET listarLivros"))
             elif opcao == "2":
                 id_livro = int(input("Id do livro: "))
+                resultado = cliente.do_operation(
+                    "/emprestimos", "POST emprestarLivro", {"idLivro": id_livro}
+                )
                 print(
-                    cliente.do_operation(
-                        "/emprestimos",
-                        "POST emprestarLivro",
-                        {"idLivro": id_livro},
-                    )
+                    f"\nEmprestimo #{resultado['idEmprestimo']} registrado. "
+                    f"Devolucao prevista: {resultado['dataPrevistaDevolucao']}"
                 )
             elif opcao == "3":
                 id_emprestimo = input("Id do emprestimo: ")
@@ -239,28 +293,19 @@ def executar_menu(cliente, endereco, porta_callback):
                 )
                 print("Devolucao registrada.")
             elif opcao == "4":
-                print(
-                    cliente.do_operation(
-                        "/emprestimos",
-                        "GET listarMeusEmprestimos",
-                    )
+                imprimir_emprestimos(
+                    cliente.do_operation("/emprestimos", "GET listarMeusEmprestimos")
                 )
             elif opcao == "5":
                 callback_url = f"http://{endereco}:{porta_callback}/callback"
-                print(
-                    cliente.do_operation(
-                        "/grupo/membros/me",
-                        "PUT joinGroup",
-                        {"callbackUrl": callback_url},
-                    )
+                resposta = cliente.do_operation(
+                    "/grupo/membros/me", "PUT joinGroup", {"callbackUrl": callback_url}
                 )
+                print(f"\nInscricao realizada. Membros no grupo: {resposta['membros']}.")
             elif opcao == "6":
-                print(
-                    cliente.do_operation(
-                        "/grupo/membros/me",
-                        "DELETE leaveGroup",
-                    )
-                )
+                resposta = cliente.do_operation("/grupo/membros/me", "DELETE leaveGroup")
+                mensagem = "Inscricao cancelada." if resposta["removido"] else "Voce nao estava inscrito."
+                print(f"\n{mensagem}")
             elif opcao == "7" and cliente.tipo_usuario == "BIBLIOTECARIO":
                 cadastrar_livro(cliente)
             elif opcao == "8" and cliente.tipo_usuario == "BIBLIOTECARIO":
@@ -268,7 +313,7 @@ def executar_menu(cliente, endereco, porta_callback):
             else:
                 print("Opcao invalida.")
         except (ValueError, RuntimeError) as erro:
-            print(f"Erro: {erro}")
+            print(f"\nERRO: {erro}")
 
 
 def main():

@@ -22,6 +22,6 @@ Cliente Node: `cd cliente-node; npm install; node cliente.js --servidor http://I
 
 Abra firewall TCP 8080 e portas callback (Python a partir de 12000, Node a partir de 13000). Em redes diferentes, use Tailscale/ngrok com URL alcançável nos dois sentidos. Smoke: acrescente `--smoke` a cada cliente.
 
-Credenciais iniciais: admin/admin123, maria/123 e joao/123.
+Usuários iniciais: admin/admin123, maria/123 e joao/123.
 
-Documentos: [mapeamento](docs/mapeamento.md), [OpenAPI](docs/openapi.yaml), [relatório](docs/relatorio.md), [roteiro](docs/roteiro-video.md). Link do vídeo: PREENCHER. Link do repositório: PREENCHER.
+

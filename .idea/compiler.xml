@@ -7,8 +7,8 @@
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
         <module name="biblioteca-rmi" />
-        <module name="biblioteca-rmi (1)" />
         <module name="biblioteca-ws" />
+        <module name="biblioteca-rmi (1)" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>

@@ -41,12 +41,10 @@ class LivroService {
         || l.getAutor() == null
         || UsuarioService.blank(l.getAutor().getNome()))
       throw err(400, "Título e autor são obrigatórios");
+
     if (l.getExemplaresTotal() < 1) l.setExemplaresTotal(1);
     Livro n = b.salvar(l);
-    g.enviar(
-        new Notificacao(
-            TipoNotificacao.NOTIFICACAO,
-            "Novo livro no acervo: " + n.getTitulo() + " (" + n.getAutor() + ")"));
+    g.enviar( new Notificacao( TipoNotificacao.NOTIFICACAO,"Novo livro no acervo: " + n.getTitulo() + " (" + n.getAutor() + ")"));
     return b.view(n, "/livros/" + n.getIdLivro());
   }
 }

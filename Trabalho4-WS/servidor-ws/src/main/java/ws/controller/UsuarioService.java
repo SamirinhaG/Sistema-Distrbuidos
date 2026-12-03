@@ -22,7 +22,9 @@ class UsuarioService {
   ResponseEntity<?> cadastrar(@RequestBody Usuario u) {
     if (u == null || blank(u.getNome()) || blank(u.getLogin()) || blank(u.getSenha()))
       throw err(400, "Nome, login e senha são obrigatórios");
+
     if (u instanceof Bibliotecario) throw err(403, "Cadastro de bibliotecário proibido");
+
     try {
       return ResponseEntity.status(201).body(b.criar(u));
     } catch (IllegalStateException e) {

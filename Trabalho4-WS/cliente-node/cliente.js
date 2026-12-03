@@ -141,8 +141,8 @@ function imprimirEmprestimos(emprestimos) {
   }
   for (const item of emprestimos) {
     console.log(
-      `${String(item.idEmprestimo).padStart(3)}. ${item.livro?.titulo || 'Livro'}`
-        + ` | ${item.status} | Devolucao prevista: `
+      `${String(item.idEmprestimo).padStart(3)}. ${item.status} | ${item.livro?.titulo || 'Livro'}`
+        + ` | Devolucao prevista: `
         + `${item.dataPrevistaDevolucao || '-'}`,
     );
   }

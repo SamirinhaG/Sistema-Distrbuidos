@@ -55,7 +55,9 @@ class NotificacaoService {
     b.admin(a);
     if (n == null || UsuarioService.blank(n.getMensagem()))
       throw err(400, "A mensagem não pode ser vazia");
+
     if (n.getTipo() == null) n.setTipo(TipoNotificacao.NOTIFICACAO);
+
     return ResponseEntity.accepted().body(Map.of("destinatarios", g.enviar(n)));
   }
 }

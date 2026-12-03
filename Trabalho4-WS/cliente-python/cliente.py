@@ -188,7 +188,7 @@ def imprimir_emprestimos(emprestimos):
     for item in emprestimos:
         livro = item.get("livro", {}).get("titulo", "Livro")
         print(
-            f"{item['idEmprestimo']:>3}. {livro} | {item['status']} | "
+            f"{item['idEmprestimo']:>3}. {item['status']} | {livro} | "
             f"Devolucao prevista: {item.get('dataPrevistaDevolucao', '-')}"
         )
 

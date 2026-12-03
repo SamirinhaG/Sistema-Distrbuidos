@@ -1,6 +1,9 @@
 # Trabalho 4 — Biblioteca REST
 
-Serviço Java 17/Spring Boot separado dos clientes Python e Node. Uso integral pelo terminal; não há interface web.
+Serviço Java 17/Spring Boot separado dos clientes Python e Node. Uso integral pelo terminal;
+
+Link do relatório: https://docs.google.com/document/d/1fi3rKoNmspG6_zwd6Ud6M5Iyw-6IeAbnAxlv1K29u1U/edit?usp=sharing
+Link do vídeo: https://drive.google.com/file/d/1pdq8uRKArpsRntWfa6gnTcF8gbonjWPt/view?usp=sharing
 
 ## Organização do servidor
 
